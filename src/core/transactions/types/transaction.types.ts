@@ -23,12 +23,19 @@ export interface PaginatedResponse<T> {
 export interface TransactionResponse {
   id: number;
   amount: number;
-  date: Date;
+  date: Date | string;
   description: string;
   transactionTypeId: number;
   categoryId: number;
   category: string;
+  isRecurring: boolean;
+  recurrenceFrequency: RecurrenceFrequency | null;
+  nextRecurrenceDate: Date | string | null;
+  isAutomaticallyCreated: boolean;
+  createDate: Date | string;
 }
+
+export type RecurrenceFrequency = 1 | 2 | 3 | 4;
 
 export interface CreateTransactionRequest {
   amount: number;
@@ -36,6 +43,8 @@ export interface CreateTransactionRequest {
   description: string;
   transactionTypeId: number;
   categoryId: number;
+  isRecurring: boolean;
+  recurrenceFrequency: RecurrenceFrequency | null;
 }
 
 export interface CreateTransactionResponse {
@@ -54,4 +63,6 @@ export interface UpdateTransactionRequest {
   description: string;
   transactionTypeId: number;
   categoryId: number;
+  isRecurring: boolean;
+  recurrenceFrequency: RecurrenceFrequency | null;
 }

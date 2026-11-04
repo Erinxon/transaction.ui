@@ -10,7 +10,7 @@ import {
     getAllTransactions,
     importTransactions,
 } from "../../../core/transactions/services/transactionApi";
-import type { ImportResponse, TransactionRequest, TransactionResponse } from "../../../core/transactions/types/transaction.types";
+import type { ImportResponse, RecurrenceFrequency, TransactionRequest, TransactionResponse } from "../../../core/transactions/types/transaction.types";
 import { summary } from "../../../core/dashboard/services/dashboardApi";
 import { AdvancedFilterModal } from "../../../components/AdvancedFilterModal";
 import { Alert, ConfirmDialog, Modal, NotSort } from "../../../components";
@@ -425,6 +425,55 @@ export const Transactions = () => {
         </div>
     );
 
+    const formatTransactionDate = (value: Date | string) => {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime())
+            ? ""
+            : date.toLocaleDateString(locale === "es" ? "es-ES" : "en-US");
+    };
+
+    const getRecurrenceFrequencyLabel = (frequency: RecurrenceFrequency) => {
+        switch (frequency) {
+            case 1:
+                return t("tx_recurrence_weekly");
+            case 2:
+                return t("tx_recurrence_biweekly");
+            case 3:
+                return t("tx_recurrence_monthly");
+            case 4:
+                return t("tx_recurrence_yearly");
+        }
+    };
+
+    const transactionMetadata = (item: TransactionResponse) => {
+        const hasMetadata = item.isRecurring || item.isAutomaticallyCreated;
+        if (!hasMetadata) {
+            return null;
+        }
+
+        return (
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+                {item.isRecurring && item.recurrenceFrequency !== null && (
+                    <span className="font-medium text-indigo-700">
+                        {t("tx_recurring_frequency", {
+                            frequency: getRecurrenceFrequencyLabel(item.recurrenceFrequency),
+                        })}
+                    </span>
+                )}
+                {item.isRecurring && item.nextRecurrenceDate && (
+                    <span className="text-gray-500">
+                        {t("tx_next_recurrence", { date: formatTransactionDate(item.nextRecurrenceDate) })}
+                    </span>
+                )}
+                {item.isAutomaticallyCreated && (
+                    <span className="font-medium text-emerald-700">
+                        {t("tx_auto_created_on", { date: formatTransactionDate(item.createDate) })}
+                    </span>
+                )}
+            </div>
+        );
+    };
+
     const renderEmptyState = (message: string) => (
         <div className="p-8 text-center text-sm text-gray-500">
             <i className="fas fa-inbox mb-2 block text-xl text-gray-400"></i>
@@ -610,6 +659,7 @@ export const Transactions = () => {
                                                 <span className="text-xs text-gray-500">{new Date(item.date).toLocaleDateString()}</span>
                                             </div>
                                             <p className="mb-2 text-sm text-gray-600">{item.description || t('tx_no_description')}</p>
+                                            {transactionMetadata(item)}
                                             <div className="flex items-center justify-between gap-2">
                                                 <span
                                                     className={`text-sm font-bold ${
@@ -667,7 +717,10 @@ export const Transactions = () => {
                                                             {item.category}
                                                         </span>
                                                     </td>
-                                                    <td className="max-w-48 truncate whitespace-nowrap text-sm text-gray-600">{item.description}</td>
+                                                    <td className="max-w-48 text-sm text-gray-600">
+                                                        <p className="truncate whitespace-nowrap">{item.description || t('tx_no_description')}</p>
+                                                        {transactionMetadata(item)}
+                                                    </td>
                                                     <td
                                                         className={`whitespace-nowrap text-right text-sm font-semibold ${
                                                             item.transactionTypeId === 1 ? "text-emerald-700" : "text-rose-700"
@@ -724,6 +777,7 @@ export const Transactions = () => {
                                                 <FormattedNumber value={item.amount} isAmount={true} />
                                             </div>
                                             <p className="mb-2 line-clamp-2 min-h-10 text-xs text-gray-600">{item.description || t('tx_no_description')}</p>
+                                            {transactionMetadata(item)}
                                             <div className="flex items-center justify-between text-[11px] text-gray-500">
                                                 <span>{new Date(item.date).toLocaleDateString()}</span>
                                                 <div className="flex items-center gap-1">
@@ -775,15 +829,18 @@ export const Transactions = () => {
                                                     </div>
                                                     <div className="space-y-1">
                                                         {items.slice(0, 3).map((item) => (
-                                                            <div key={item.id} className="flex items-center justify-between gap-2 text-xs">
-                                                                <span className="truncate text-gray-600">{item.category}</span>
-                                                                <span
-                                                                    className={`font-semibold ${
-                                                                        item.transactionTypeId === 1 ? "text-emerald-700" : "text-rose-700"
-                                                                    }`}
-                                                                >
-                                                                    <FormattedNumber value={item.amount} isAmount={true} />
-                                                                </span>
+                                                            <div key={item.id}>
+                                                                <div className="flex items-center justify-between gap-2 text-xs">
+                                                                    <span className="truncate text-gray-600">{item.category}</span>
+                                                                    <span
+                                                                        className={`font-semibold ${
+                                                                            item.transactionTypeId === 1 ? "text-emerald-700" : "text-rose-700"
+                                                                        }`}
+                                                                    >
+                                                                        <FormattedNumber value={item.amount} isAmount={true} />
+                                                                    </span>
+                                                                </div>
+                                                                {transactionMetadata(item)}
                                                             </div>
                                                         ))}
                                                         {items.length > 3 && <span className="text-[11px] font-semibold text-gray-500">{t('tx_more', { n: items.length - 3 })}</span>}
@@ -895,6 +952,7 @@ export const Transactions = () => {
                                             </span>
                                         </div>
                                         <p className="truncate text-sm text-gray-700">{item.description || t('tx_no_description')}</p>
+                                        {transactionMetadata(item)}
                                     </div>
                                     <div className="flex items-center justify-between gap-3 sm:justify-end">
                                         <span

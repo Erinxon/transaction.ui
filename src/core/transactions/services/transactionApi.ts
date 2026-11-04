@@ -1,6 +1,5 @@
-import type { UserTransactionFormValues } from '../../../models/shemas/user-transaction.schema';
 import api from '../../api/axios';
-import type { CreateTransactionResponse, ImportResponse, PaginatedResponse, TransactionRequest, TransactionResponse, UpdateTransactionRequest } from '../types/transaction.types';
+import type { CreateTransactionRequest, CreateTransactionResponse, ImportResponse, PaginatedResponse, TransactionRequest, TransactionResponse, UpdateTransactionRequest } from '../types/transaction.types';
 
 export const getAllTransactions = async (request: TransactionRequest): Promise<PaginatedResponse<TransactionResponse>> => {
   const response = await api.get('/UserTransaction', {
@@ -9,7 +8,7 @@ export const getAllTransactions = async (request: TransactionRequest): Promise<P
   return response.data;
 };
 
-export const createTransaction = async (request: UserTransactionFormValues): Promise<CreateTransactionResponse> => {
+export const createTransaction = async (request: CreateTransactionRequest): Promise<CreateTransactionResponse> => {
   const response = await api.post('/UserTransaction', request);
   return response.data;
 };

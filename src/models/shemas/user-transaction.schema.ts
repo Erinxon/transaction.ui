@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-export const UserTransactionSchema: z.ZodType<
-    { amount: number; date: Date; description: string; transactionTypeId: number; categoryId: number },
-    z.ZodTypeDef,
-    { amount: number; date?: unknown; description: string; transactionTypeId: number; categoryId: number }
-> = z.object({
+export const UserTransactionSchema = z.object({
     amount: z
         .number({ required_error: 'El monto es requerido' })
         .min(0.01, 'El monto debe ser mayor a 0'),
@@ -29,6 +25,21 @@ export const UserTransactionSchema: z.ZodType<
     categoryId: z
         .number({ required_error: 'La categoría es requerida' })
         .min(1, 'Debe seleccionar una categoría'),
+    isRecurring: z.boolean(),
+    recurrenceFrequency: z.union([
+        z.literal(1),
+        z.literal(2),
+        z.literal(3),
+        z.literal(4),
+    ]).nullable(),
+}).superRefine((value, context) => {
+    if (value.isRecurring && value.recurrenceFrequency === null) {
+        context.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['recurrenceFrequency'],
+            message: 'Debe seleccionar una frecuencia',
+        });
+    }
 });
 
 export type UserTransactionFormValues = z.infer<typeof UserTransactionSchema>;
@@ -38,5 +49,7 @@ export const UserTransactionFormValueEmptyValue: UserTransactionFormValues = {
     date: new Date(),
     description: '',
     transactionTypeId: 0,
-    categoryId: 0
+    categoryId: 0,
+    isRecurring: false,
+    recurrenceFrequency: null,
 }

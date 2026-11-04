@@ -1,10 +1,10 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { createTransaction, updateTransaction } from "../../../../core/transactions/services/transactionApi"
-import { useForm, type FieldError, type SubmitHandler } from "react-hook-form";
+import { Controller, useForm, type FieldError, type SubmitHandler } from "react-hook-form";
 import { UserTransactionFormValueEmptyValue, UserTransactionSchema, type UserTransactionFormValues } from "../../../../models/shemas/user-transaction.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { AxiosError } from "axios";
-import { Alert, InputForm, RadioGroupForm, SelectForm, TextAreaForm } from "../../../../components";
+import { Alert, CheckboxForm, InputForm, RadioGroupForm, SelectForm, TextAreaForm } from "../../../../components";
 import { useEffect, useState } from "react";
 import { getAllCategories } from "../../../../core/Category/services/categoryApi";
 import { TransactionType } from "../../../../core/Category/types/category.types";
@@ -29,12 +29,15 @@ export const AddTransaction = ({ data, onSuccess }: Props) => {
             date: data.date,
             description: data.description,
             transactionTypeId: data.transactionTypeId,
-            categoryId: data.categoryId
+            categoryId: data.categoryId,
+            isRecurring: data.isRecurring ?? false,
+            recurrenceFrequency: data.recurrenceFrequency ?? null,
         } : UserTransactionFormValueEmptyValue
     })
 
     const selectedTransactionType = watch("transactionTypeId");
     const selectedCategoryId = watch("categoryId");
+    const isRecurring = watch("isRecurring");
 
     const { data: categories, isFetched: isCategoriesFetched } = useQuery({
         queryKey: ["allCategories", selectedTransactionType],
@@ -80,7 +83,9 @@ export const AddTransaction = ({ data, onSuccess }: Props) => {
                 date: formData.date,
                 description: formData.description,
                 transactionTypeId: formData.transactionTypeId,
-                categoryId: formData.categoryId
+                categoryId: formData.categoryId,
+                isRecurring: formData.isRecurring,
+                recurrenceFrequency: formData.isRecurring ? formData.recurrenceFrequency : null,
             }, {
                 onError: (error) => {
                     const axiosError = error as AxiosError;
@@ -93,7 +98,10 @@ export const AddTransaction = ({ data, onSuccess }: Props) => {
             });
             return;
         } else {
-            mutate(formData, {
+            mutate({
+                ...formData,
+                recurrenceFrequency: formData.isRecurring ? formData.recurrenceFrequency : null,
+            }, {
                 onError: (error) => {
                     const axiosError = error as AxiosError;
                     if (axiosError.response?.status === 400) {
@@ -153,6 +161,46 @@ export const AddTransaction = ({ data, onSuccess }: Props) => {
                 <label htmlFor="date" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500">{t('add_tx_date')}</label>
                 <InputForm name='date' control={control} type='date' error={errors.date as FieldError}
                     className="field-modern" />
+            </div>
+
+            <div className="mb-4">
+                <CheckboxForm
+                    name="isRecurring"
+                    control={control}
+                    label={t('add_tx_recurring')}
+                    variant="switch"
+                />
+                {isRecurring && (
+                    <div className="mt-3">
+                        <label htmlFor="recurrenceFrequency" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            {t('add_tx_frequency')}
+                        </label>
+                        <Controller
+                            name="recurrenceFrequency"
+                            control={control}
+                            render={({ field }) => (
+                                <select
+                                    id="recurrenceFrequency"
+                                    name={field.name}
+                                    ref={field.ref}
+                                    onBlur={field.onBlur}
+                                    value={field.value ?? ""}
+                                    onChange={(event) => field.onChange(event.target.value ? Number(event.target.value) : null)}
+                                    className="select-modern"
+                                >
+                                    <option value="">{t('add_tx_select_frequency')}</option>
+                                    <option value={1}>{t('tx_recurrence_weekly')}</option>
+                                    <option value={2}>{t('tx_recurrence_biweekly')}</option>
+                                    <option value={3}>{t('tx_recurrence_monthly')}</option>
+                                    <option value={4}>{t('tx_recurrence_yearly')}</option>
+                                </select>
+                            )}
+                        />
+                        {errors.recurrenceFrequency && (
+                            <p className="mt-1 text-sm text-red-600">{errors.recurrenceFrequency.message}</p>
+                        )}
+                    </div>
+                )}
             </div>
 
             <div className="mb-4">
