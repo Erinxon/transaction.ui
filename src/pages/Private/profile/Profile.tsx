@@ -24,6 +24,11 @@ export const Profile = () => {
     const displayFirstName = data?.firstName ?? '';
     const displayLastName = data?.lastName ?? '';
     const displayName = `${displayFirstName} ${displayLastName}`.trim();
+    const initials = [displayFirstName, displayLastName]
+        .map((name) => name.trim().charAt(0))
+        .filter(Boolean)
+        .join('')
+        .toLocaleUpperCase() || 'U';
     const displayEmail = data?.email ?? '';
 
     const { control, handleSubmit, setValue, watch, formState: { errors, isDirty } } = useForm({
@@ -136,11 +141,13 @@ export const Profile = () => {
                         <div className="flex flex-col md:flex-row items-center">
                             <div className="mb-4 md:mb-0 md:mr-6">
                                 <div className="relative">
-                                    <img
-                                        src="https://avatar.iran.liara.run/public/15"
-                                        alt="Profile"
-                                        className="h-32 w-32 rounded-3xl border-4 border-white object-cover shadow-lg"
-                                    />
+                                    <div
+                                        role="img"
+                                        aria-label={`Iniciales de ${displayName || t('profile_title')}`}
+                                        className="flex h-32 w-32 items-center justify-center rounded-3xl border-4 border-white bg-blue-600 text-4xl font-semibold text-white shadow-lg"
+                                    >
+                                        {initials}
+                                    </div>
                                 </div>
                             </div>
                             <div>
@@ -151,7 +158,7 @@ export const Profile = () => {
                     </div>
 
                     <div className="p-6">
-<h3 className="mb-4 text-lg font-semibold text-gray-800">{t('profile_personal_info')}</h3>
+                        <h3 className="mb-4 text-lg font-semibold text-gray-800">{t('profile_personal_info')}</h3>
 
                         {isLoading ? (<FormSkeleton />)
                             : error ? (
