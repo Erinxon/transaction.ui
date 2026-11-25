@@ -13,18 +13,10 @@ const api = axios.create({
 type RefreshResponse = {
   accessToken?: string;
   refreshToken?: string;
-  AccessToken?: string;
-  RefreshToken?: string;
-  access_token?: string;
-  refresh_token?: string;
   token?: string;
   data?: {
     accessToken?: string;
     refreshToken?: string;
-    AccessToken?: string;
-    RefreshToken?: string;
-    access_token?: string;
-    refresh_token?: string;
     token?: string;
   };
 };
@@ -73,24 +65,18 @@ const refreshSession = async (refreshTokenValue: string): Promise<string | null>
 
 const refreshAccessToken = async (refreshToken: string): Promise<string | null> => {
   const { data } = await axios.post<RefreshResponse>(`${import.meta.env.VITE_API_URL}/auth/refresh`, {
-    refreshToken,
-    RefreshToken: refreshToken,
-    refresh_token: refreshToken,
+    refreshToken: refreshToken
   });
 
   const payload = (data?.data ?? data) as RefreshResponse;
 
   const newAccessToken = getFirstStringValue(
     payload.accessToken,
-    payload.AccessToken,
-    payload.access_token,
     payload.token,
   );
 
   const newRefreshToken = getFirstStringValue(
-    payload.refreshToken,
-    payload.RefreshToken,
-    payload.refresh_token,
+    payload.refreshToken
   );
 
   if (newAccessToken) {

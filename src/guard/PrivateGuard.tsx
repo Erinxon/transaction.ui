@@ -1,16 +1,17 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { isTokenValid } from "../utils";
+import { useAuth } from "../core/auth/context/useAuth";
 
 export const PrivateGuard = () => {
-  const accessToken = localStorage.getItem("accessToken");
-  const refreshToken = localStorage.getItem("refreshToken");
+  const { accessToken: contextAccessToken, refreshToken: contextRefreshToken } = useAuth();
+  const accessToken = localStorage.getItem("accessToken") ?? contextAccessToken;
+  const refreshToken = localStorage.getItem("refreshToken") ?? contextRefreshToken;
 
-  if (!accessToken) {
+  if (!accessToken && !refreshToken) {
     return <Navigate to="/login" replace />;
   }
 
-  const isAccessTokenValid = isTokenValid(accessToken);
-  if (!isAccessTokenValid && !refreshToken) {
+  if (accessToken && !isTokenValid(accessToken) && !refreshToken) {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
     return <Navigate to="/login" replace />;
