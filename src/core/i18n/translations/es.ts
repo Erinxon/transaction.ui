@@ -157,6 +157,10 @@ export const es = {
   login_password: "Contraseña",
   login_2fa_code: "Código 2FA",
   login_2fa_placeholder: "Ingresa el código de verificación",
+  login_2fa_title: "Ingresa tu código de seguridad",
+  login_2fa_instruction: "Hemos enviado un código de seguridad al correo",
+  login_2fa_instruction_end: "Ingresa el código a continuación para confirmar tu identidad.",
+  login_2fa_back: "Volver al inicio de sesión",
   login_forgot_password: "¿Olvidaste tu contraseña?",
   login_submit: "Iniciar sesión",
   login_processing: "Procesando...",
@@ -167,7 +171,7 @@ export const es = {
   login_error_verify: "Error verificando el código, intenta más tarde",
   login_error_credentials: "Credenciales incorrectas",
   login_error_unexpected: "Error inesperado, intenta más tarde",
-  login_2fa_required_code: "Debes ingresar el código de verificación",
+  login_2fa_required_code: "Ingresa el código de verificación de 6 dígitos.",
   login_2fa_sent: "Se envió un código a tu correo para continuar.",
 
   // ─── Register ─────────────────────────────────────────────────

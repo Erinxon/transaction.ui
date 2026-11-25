@@ -4,7 +4,7 @@ import { loginSchema as schema, type LoginFormValues as FormValues, LoginFormVal
 import { Alert, InputForm } from '../../components';
 import { useNavigate } from 'react-router-dom';
 import { useLogin } from '../../core/auth/hooks/useLogin';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { AxiosError } from 'axios';
 import { useMutation } from '@tanstack/react-query';
 import { verifyTwoFactorCode } from '../../core/auth/services/authApi';
@@ -13,11 +13,12 @@ import { isAdminToken } from '../../utils';
 import { AppRoutes } from '../../models/AppRoutes';
 import { useI18n } from '../../core/i18n/useI18n';
 
+const TWO_FACTOR_CODE_LENGTH = 6;
+
 export const Login = () => {
     const navigate = useNavigate()
     const { t } = useI18n()
     const [errorMsg, setErrorMsg] = useState('')
-    const [infoMsg, setInfoMsg] = useState('')
     const [isTwoFactorStep, setIsTwoFactorStep] = useState(false)
     const { mutate: loginMutate, isPending: isLoginPending } = useLogin()
     const { login: saveTokens } = useAuth()
@@ -53,10 +54,13 @@ export const Login = () => {
 
     const isPending = isLoginPending || isVerifyCodePending;
 
-    const { control, handleSubmit, formState: { errors } } = useForm<FormValues>({
+    const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormValues>({
         resolver: zodResolver(schema),
         defaultValues: FormValueEmptyValue
     })
+    const codeValue = watch('code') ?? '';
+    const enteredCode = codeValue.replace(/\s/g, '');
+    const codeInputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
     const onSubmit: SubmitHandler<FormValues> = (formData) => {
         if (isPending) {
@@ -64,15 +68,17 @@ export const Login = () => {
         }
 
         if (isTwoFactorStep) {
-            if (!formData.code?.trim()) {
+            const verificationCode = formData.code?.replace(/\s/g, '') ?? '';
+            if (verificationCode.length !== TWO_FACTOR_CODE_LENGTH) {
                 setErrorMsg(t('login_2fa_required_code'));
+                codeInputRefs.current[0]?.focus();
                 return;
             }
 
             verifyCodeMutate({
                 email: formData.email,
                 password: formData.password,
-                code: formData.code.trim()
+                code: verificationCode
             });
             return;
         }
@@ -83,8 +89,9 @@ export const Login = () => {
         }, {
             onSuccess: (response) => {
                 if (response.requiresTwoFactor) {
+                    setValue('code', '');
+                    setErrorMsg('');
                     setIsTwoFactorStep(true);
-                    setInfoMsg(response.message ?? t('login_2fa_sent'));
                     return;
                 }
 
@@ -111,71 +118,151 @@ export const Login = () => {
         navigate('/forgot-password', { replace: true });
     }
 
+    const handleBackToLogin = () => {
+        setIsTwoFactorStep(false);
+        setErrorMsg('');
+        setValue('code', '');
+    }
+
     return (
         <>
             <div className="auth-shell fade-in-up">
-                <div className="auth-card">
+                <div className={`auth-card ${isTwoFactorStep ? 'auth-card-2fa' : ''}`}>
                     <div className="mb-8 text-center">
                         <h1 className="page-title">Pulse Ledger</h1>
-                        <p className="page-subtitle">{t('login_subtitle')}</p>
+                        <p className="page-subtitle">
+                            {isTwoFactorStep ? t('login_2fa_title') : t('login_subtitle')}
+                        </p>
                     </div>
 
-                    <form onSubmit={handleSubmit(onSubmit)}>
-                        <div className="mb-4">
-                            <InputForm name='email' control={control} label={t('login_email')} type='string' error={errors.email} placeholder='your@email.com' />
-                        </div>
+                    {isTwoFactorStep && (
+                        <p className="two-factor-description">
+                            {t('login_2fa_instruction')}{' '}
+                            <strong>{watch('email')}</strong>.{' '}
+                            {t('login_2fa_instruction_end')}
+                        </p>
+                    )}
 
-                        <div className="mb-4">
-                            <InputForm name='password' control={control} label={t('login_password')} type='password' error={errors.password} placeholder='••••••••' />
-                        </div>
+                    <form onSubmit={handleSubmit(onSubmit)}>
+                        {!isTwoFactorStep && (
+                            <>
+                                <div className="mb-4">
+                                    <InputForm name='email' control={control} label={t('login_email')} type='string' error={errors.email} placeholder='your@email.com' />
+                                </div>
+
+                                <div className="mb-4">
+                                    <InputForm name='password' control={control} label={t('login_password')} type='password' error={errors.password} placeholder='••••••••' />
+                                </div>
+                            </>
+                        )}
 
                         {isTwoFactorStep && (
-                            <div className="mb-4">
-                                <InputForm
-                                    name='code'
-                                    control={control}
-                                    label={t('login_2fa_code')}
-                                    type='text'
-                                    error={errors.code}
-                                    placeholder={t('login_2fa_placeholder')}
-                                />
+                            <div className="two-factor-code-section">
+                                <div className="two-factor-code-inputs" role="group" aria-label={t('login_2fa_code')}>
+                                    {Array.from({ length: TWO_FACTOR_CODE_LENGTH }, (_, index) => (
+                                        <input
+                                            key={index}
+                                            ref={(element) => { codeInputRefs.current[index] = element; }}
+                                            type="text"
+                                            inputMode="numeric"
+                                            autoComplete={index === 0 ? 'one-time-code' : 'off'}
+                                            maxLength={1}
+                                            value={codeValue[index]?.trim() ?? ''}
+                                            aria-label={`${t('login_2fa_code')} ${index + 1}`}
+                                            className={`two-factor-code-input ${errors.code || errorMsg ? 'is-invalid' : ''}`}
+                                            onChange={(event) => {
+                                                const inputValue = event.currentTarget.value;
+                                                if (inputValue.length > 1) {
+                                                    const pastedCode = inputValue
+                                                        .replace(/\s/g, '')
+                                                        .slice(0, TWO_FACTOR_CODE_LENGTH);
+                                                    setValue('code', pastedCode, { shouldDirty: true, shouldValidate: true });
+                                                    setErrorMsg('');
+                                                    codeInputRefs.current[Math.min(pastedCode.length, TWO_FACTOR_CODE_LENGTH - 1)]?.focus();
+                                                    return;
+                                                }
+
+                                                const digit = inputValue.slice(-1);
+                                                const nextCode = codeValue.padEnd(TWO_FACTOR_CODE_LENGTH, ' ').split('');
+                                                nextCode[index] = digit;
+                                                setValue('code', nextCode.join(''), { shouldDirty: true, shouldValidate: true });
+                                                setErrorMsg('');
+                                                if (digit) {
+                                                    codeInputRefs.current[index + 1]?.focus();
+                                                }
+                                            }}
+                                            onKeyDown={(event) => {
+                                                if (event.key === 'Backspace' && !codeValue[index]?.trim() && index > 0) {
+                                                    codeInputRefs.current[index - 1]?.focus();
+                                                } else if (event.key === 'ArrowLeft' && index > 0) {
+                                                    codeInputRefs.current[index - 1]?.focus();
+                                                } else if (event.key === 'ArrowRight' && index < TWO_FACTOR_CODE_LENGTH - 1) {
+                                                    codeInputRefs.current[index + 1]?.focus();
+                                                }
+                                            }}
+                                            onPaste={(event) => {
+                                                event.preventDefault();
+                                                const pastedCode = event.clipboardData
+                                                    .getData('text')
+                                                    .replace(/\s/g, '')
+                                                    .slice(0, TWO_FACTOR_CODE_LENGTH);
+                                                setValue('code', pastedCode, { shouldDirty: true, shouldValidate: true });
+                                                setErrorMsg('');
+                                                codeInputRefs.current[Math.min(pastedCode.length, TWO_FACTOR_CODE_LENGTH - 1)]?.focus();
+                                            }}
+                                        />
+                                    ))}
+                                </div>
+                                {(errors.code || errorMsg) && (
+                                    <p className="input-error mt-2">{errors.code?.message ?? errorMsg}</p>
+                                )}
                             </div>
                         )}
 
-                        <div className="mb-6" />
-
-                        <div className="mb-4 text-right">
-                            <a
-                                onClick={handleForgotPassword}
-                                className="cursor-pointer text-sm font-medium text-emerald-700 hover:text-emerald-600"
-                            >
-                                {t('login_forgot_password')}
-                            </a>
-                        </div>
+                        {!isTwoFactorStep && (
+                            <>
+                                <div className="mb-6" />
+                                <div className="mb-4 text-right">
+                                    <a
+                                        onClick={handleForgotPassword}
+                                        className="cursor-pointer text-sm font-medium text-emerald-700 hover:text-emerald-600"
+                                    >
+                                        {t('login_forgot_password')}
+                                    </a>
+                                </div>
+                            </>
+                        )}
 
                         <button
                             type='submit'
-                            disabled={isPending}
-                            className={`btn-modern btn-primary w-full py-3 ${isPending ? 'opacity-70 cursor-not-allowed' : ''}`}
+                            disabled={isPending || (isTwoFactorStep && enteredCode.length !== TWO_FACTOR_CODE_LENGTH)}
+                            className={`btn-modern btn-primary w-full py-3 ${isPending || (isTwoFactorStep && enteredCode.length !== TWO_FACTOR_CODE_LENGTH) ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
                             {isPending ? t('login_processing') : isTwoFactorStep ? t('login_verify') : t('login_submit')}
                         </button>
 
-                        {infoMsg && (
-                            <Alert type='info' message={infoMsg} className='mt-2' onClose={() => setInfoMsg('')} />
+                        {errorMsg && !isTwoFactorStep && (
+                            <Alert  type='error'  message={errorMsg} className='mt-2' onClose={() => setErrorMsg('')}/>
                         )}
 
-                        {errorMsg && (
-                            <Alert  type='error'  message={errorMsg} className='mt-2' onClose={() => setErrorMsg('')}/>
+                        {isTwoFactorStep && (
+                            <button
+                                type="button"
+                                onClick={handleBackToLogin}
+                                className="btn-modern btn-secondary two-factor-back-button"
+                            >
+                                <span aria-hidden="true">←</span>
+                                {t('login_2fa_back')}
+                            </button>
                         )}
                     </form>
 
-                    <div className="mt-6 text-center">
+                    {!isTwoFactorStep && <div className="mt-6 text-center">
                         <p className="text-sm text-gray-600">
                             {t('login_no_account')}
                             <a onClick={handleRegister} className="cursor-pointer font-medium text-emerald-700 hover:text-emerald-600"> {t('login_sign_up')}</a>
                         </p>
-                    </div>
+                    </div>}
                 </div>
             </div>
         </>

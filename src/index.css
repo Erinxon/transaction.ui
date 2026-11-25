@@ -384,6 +384,65 @@ body {
 	padding: 28px;
 }
 
+.auth-card-2fa {
+	max-width: 460px;
+	padding: 32px;
+}
+
+.two-factor-description {
+	margin: -10px 0 28px;
+	color: var(--muted);
+	text-align: center;
+	line-height: 1.6;
+}
+
+.two-factor-description strong {
+	color: var(--ink);
+	overflow-wrap: anywhere;
+}
+
+.two-factor-code-section {
+	margin-bottom: 28px;
+}
+
+.two-factor-code-inputs {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 10px;
+	max-width: 360px;
+	margin: 0 auto;
+}
+
+.two-factor-code-input {
+	width: 100%;
+	height: 58px;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	background: var(--surface);
+	color: var(--ink);
+	font: inherit;
+	font-size: 1.4rem;
+	font-weight: 600;
+	text-align: center;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.two-factor-code-input:focus {
+	border-color: var(--brand);
+	outline: 0;
+	box-shadow: 0 0 0 3px var(--ring);
+}
+
+.two-factor-back-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	width: 100%;
+	margin-top: 20px;
+	padding-block: 13px;
+}
+
 .fade-in-up {
 	animation: fadeInUp 0.45s ease both;
 }
@@ -428,6 +487,21 @@ body {
 	.app-page {
 		padding: 16px;
 		border-radius: 16px;
+	}
+}
+
+@media (max-width: 480px) {
+	.auth-card-2fa {
+		padding: 24px 18px;
+	}
+
+	.two-factor-code-inputs {
+		gap: 7px;
+	}
+
+	.two-factor-code-input {
+		height: 52px;
+		font-size: 1.2rem;
 	}
 }
 

@@ -159,6 +159,10 @@ export const en: Record<TranslationKey, string> = {
   login_password: "Password",
   login_2fa_code: "2FA Code",
   login_2fa_placeholder: "Enter verification code",
+  login_2fa_title: "Enter your security code",
+  login_2fa_instruction: "We've sent a security code to",
+  login_2fa_instruction_end: "Enter the code below to confirm your identity.",
+  login_2fa_back: "Back to sign in",
   login_forgot_password: "Forgot your password?",
   login_submit: "Sign in",
   login_processing: "Processing...",
@@ -169,7 +173,7 @@ export const en: Record<TranslationKey, string> = {
   login_error_verify: "Error verifying code, please try again later",
   login_error_credentials: "Invalid credentials",
   login_error_unexpected: "Unexpected error, please try again later",
-  login_2fa_required_code: "You must enter the verification code",
+  login_2fa_required_code: "Enter the 6-digit verification code.",
   login_2fa_sent: "A code was sent to your email to continue.",
 
   // ─── Register ─────────────────────────────────────────────────
