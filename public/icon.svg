@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Ingresos y gastos">
+  <rect width="32" height="32" rx="4" fill="#10192e"/>
+  <path fill="#5df2bc" d="M9.6 6.3a.5.5 0 0 1 .8 0l5.3 6.3a.5.5 0 0 1-.4.8h-2.8v11.7a.6.6 0 0 1-.6.6H8a.6.6 0 0 1-.6-.6V13.4H4.6a.5.5 0 0 1-.4-.8z"/>
+  <path fill="#ff607f" d="M20.1 6.3H24a.6.6 0 0 1 .6.6v11.7h2.8a.5.5 0 0 1 .4.8l-5.4 6.3a.5.5 0 0 1-.8 0l-5.3-6.3a.5.5 0 0 1 .4-.8h2.8V6.9a.6.6 0 0 1 .6-.6z"/>
+</svg>
