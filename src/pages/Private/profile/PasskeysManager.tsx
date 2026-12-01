@@ -62,7 +62,7 @@ export const PasskeysManager = () => {
   };
 
   return (
-    <div className="soft-card overflow-hidden rounded-2xl">
+    <div className="soft-card passkeys-card overflow-hidden rounded-2xl">
       <div className="border-b border-gray-200 bg-gradient-to-r from-emerald-50 via-white to-teal-50 p-6">
         <div className="flex items-start gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 shadow-sm">

@@ -10,6 +10,7 @@ import FormSkeleton from "../../../components/FormSkeleton";
 import type { ProfileResponse } from "../../../core/profile/types/profile.types";
 import { useI18n } from "../../../core/i18n/useI18n";
 import { PasskeysManager } from "./PasskeysManager";
+import { Sparkles } from "lucide-react";
 
 export const Profile = () => {
     const queryClient = useQueryClient();
@@ -130,37 +131,34 @@ export const Profile = () => {
 
     return (
         <>
-            <section className="app-page fade-in-up">
-                <div className="mb-6 flex items-center justify-between">
+            <section className="app-page profile-page fade-in-up">
+                <div className="profile-page-header">
                     <div>
                         <h1 className="page-title">{t('profile_title')}</h1>
                         <p className="page-subtitle">{t('profile_subtitle')}</p>
                     </div>
                 </div>
-                <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(300px,0.9fr)]">
-                <div className="order-last soft-card overflow-hidden rounded-2xl lg:order-first">
-                    <div className="border-b border-gray-200 p-6">
-                        <div className="flex flex-col md:flex-row items-center">
-                            <div className="mb-4 md:mb-0 md:mr-6">
-                                <div className="relative">
-                                    <div
-                                        role="img"
-                                        aria-label={`Iniciales de ${displayName || t('profile_title')}`}
-                                        className="flex h-32 w-32 items-center justify-center rounded-3xl border-4 border-white bg-blue-600 text-4xl font-semibold text-white shadow-lg"
-                                    >
-                                        {initials}
-                                    </div>
-                                </div>
-                            </div>
-                            <div>
-                                <h2 className="text-xl font-semibold text-gray-800">{displayName || t('profile_title')}</h2>
-                                <p className="text-gray-600">{displayEmail}</p>
-                            </div>
+                <div className="profile-layout">
+                <div className="profile-main-card order-last lg:order-first">
+                    <div className="profile-user-summary">
+                        <div
+                            role="img"
+                            aria-label={`Iniciales de ${displayName || t('profile_title')}`}
+                            className="profile-avatar"
+                        >
+                            {initials}
+                        </div>
+                        <div className="profile-user-copy">
+                            <h2>{displayName || t('profile_title')}</h2>
+                            <p>{displayEmail}</p>
                         </div>
                     </div>
 
-                    <div className="p-6">
-                        <h3 className="mb-4 text-lg font-semibold text-gray-800">{t('profile_personal_info')}</h3>
+                    <div className="profile-form">
+                        <div className="profile-section-heading">
+                            <span className="profile-section-icon"><i className="fas fa-user-pen" /></span>
+                            <h3>{t('profile_personal_info')}</h3>
+                        </div>
 
                         {isLoading ? (<FormSkeleton />)
                             : error ? (
@@ -197,7 +195,10 @@ export const Profile = () => {
                                             <InputForm name='phoneNumber' control={control} type='tel' error={errors.phoneNumber as FieldError} />
                                         </div>
                                     </div>
-                                    <h3 className="mb-4 text-lg font-semibold text-gray-800">{t('profile_change_password')}</h3>
+                                    <div className="profile-section-heading">
+                                        <span className="profile-section-icon"><i className="fas fa-lock" /></span>
+                                        <h3>{t('profile_change_password')}</h3>
+                                    </div>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                                         <div>
                                             <label htmlFor="current-password" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500">
@@ -222,7 +223,10 @@ export const Profile = () => {
                                                 placeholder="••••••••" />
                                         </div>
                                     </div>
-                                    <h3 className="mb-4 text-lg font-semibold text-gray-800">{t('profile_preferences')}</h3>
+                                    <div className="profile-section-heading">
+                                        <span className="profile-section-icon"><i className="fas fa-sliders" /></span>
+                                        <h3>{t('profile_preferences')}</h3>
+                                    </div>
                                     <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div className="rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2">
                                             <CheckboxForm
@@ -278,8 +282,13 @@ export const Profile = () => {
                                         )}
                                     </div>
 
-                                    <h3 className="mb-2 text-lg font-semibold text-gray-800">{t('profile_openai_title')}</h3>
-                                    <p className="mb-4 text-sm text-gray-500">{t('profile_openai_desc')}</p>
+                                    <div className="profile-section-heading profile-openai-heading">
+                                        <span className="profile-section-icon"><Sparkles size={17} aria-hidden="true" /></span>
+                                        <div>
+                                            <h3>{t('profile_openai_title')}</h3>
+                                            <p>{t('profile_openai_desc')}</p>
+                                        </div>
+                                    </div>
                                     <div className="mb-6 rounded-xl border border-gray-200 bg-gray-50/60 p-4">
                                         {data?.hasOpenAiApiKey && !showOpenAiKeyInput && !removeOpenAiKey ? (
                                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

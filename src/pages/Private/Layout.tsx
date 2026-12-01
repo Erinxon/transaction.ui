@@ -6,6 +6,8 @@ import { useAuth } from "../../core/auth/context/useAuth";
 import { isAdminToken } from "../../utils";
 import { useTheme } from "../../core/theme/useTheme";
 import { useI18n } from "../../core/i18n/useI18n";
+import { useQuery } from "@tanstack/react-query";
+import { getProfile } from "../../core/profile/services/profileApi";
 
 interface Props {
     children: ReactNode
@@ -21,6 +23,15 @@ export const Layout = ({ children }: Props) => {
     const { t, toggleLocale, locale } = useI18n();
     const [langDropdownOpen, setLangDropdownOpen] = useState(false);
     const langDropdownRef = useRef<HTMLDivElement>(null);
+    const { data: profile } = useQuery({
+        queryKey: ["getProfile"],
+        queryFn: () => getProfile(),
+        enabled: !isAdmin,
+    });
+    const profileName = profile ? `${profile.firstName} ${profile.lastName}`.trim() : '';
+    const initials = profile
+        ? `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toLocaleUpperCase()
+        : 'U';
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
@@ -67,7 +78,7 @@ export const Layout = ({ children }: Props) => {
             <aside className={`app-sidebar relative ${sidebarOpen ? "is-open" : ""}`}>
                 <button
                     aria-label="Close navigation"
-                    className="absolute right-3 top-3 z-40 rounded-xl border border-white/20 bg-white/10 px-2 py-1 text-sm text-white lg:hidden"
+                    className="app-sidebar-close lg:hidden"
                     onClick={closeSidebar}
                 >
                     <i className="fas fa-xmark" />
@@ -79,11 +90,12 @@ export const Layout = ({ children }: Props) => {
                     </div>
                     <div>
                         <h1 className="app-brand-title">Pulse Ledger</h1>
-                        <p className="app-brand-subtitle">Finance cockpit</p>
+                        <p className="app-brand-subtitle">{isAdmin ? 'Administration' : 'Finance cockpit'}</p>
                     </div>
                 </div>
 
                 <nav className="app-nav">
+                    <p className="app-nav-section">{isAdmin ? 'Administración' : 'Navegación'}</p>
                     {!isAdmin && (
                         <>
                             <MenuLink
@@ -99,15 +111,6 @@ export const Layout = ({ children }: Props) => {
                                 name={t('nav_transactions')} 
                                 icon="fas fa-receipt" 
                                 to={`${AppRoutes.private.root}/${AppRoutes.private.transactions}`}
-                                className="app-nav-link"
-                                activeClassName="is-active"
-                                onClick={closeSidebar}
-                            />
-
-                            <MenuLink
-                                name={t('nav_profile')} 
-                                icon="fas fa-user-pen" 
-                                to={`${AppRoutes.private.root}/${AppRoutes.private.profile}`}
                                 className="app-nav-link"
                                 activeClassName="is-active"
                                 onClick={closeSidebar}
@@ -165,12 +168,35 @@ export const Layout = ({ children }: Props) => {
                     )}
 
                 </nav>
+
+                <div className="app-sidebar-footer">
+                    {!isAdmin && (
+                        <button
+                            type="button"
+                            className="app-account-card"
+                            onClick={() => { closeSidebar(); navigate(`${AppRoutes.private.root}/${AppRoutes.private.profile}`); }}
+                        >
+                            <span className="app-account-avatar">{initials}</span>
+                            <span className="app-account-copy">
+                                <strong>{profileName || 'Mi cuenta'}</strong>
+                                <small>{profile?.email || 'Ver perfil'}</small>
+                            </span>
+                            <i className="fas fa-chevron-right" aria-hidden="true" />
+                        </button>
+                    )}
+                    <button type="button" className="app-sidebar-logout" onClick={handleLogout}>
+                        <span className="app-sidebar-logout-icon">
+                            <i className="fas fa-arrow-right-from-bracket" aria-hidden="true" />
+                        </span>
+                        <span>{t('nav_logout')}</span>
+                    </button>
+                </div>
             </aside>
 
             {sidebarOpen && (
                 <button
                     aria-label="Close navigation"
-                    className="fixed inset-0 bg-black/30 z-20 lg:hidden"
+                    className="fixed inset-0 bg-black/40 z-50 lg:hidden"
                     onClick={closeSidebar}
                 />
             )}

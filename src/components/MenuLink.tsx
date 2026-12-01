@@ -17,8 +17,11 @@ export const MenuLink = ({ name, icon, to, className, activeClassName, onClick }
             className={({ isActive }: { isActive: boolean }) =>
                 `${className} ${isActive ? activeClassName : ''}`
             }>
-            <i className={icon}></i>
-            <span>{name}</span>
+            <span className="app-nav-icon">
+                <i className={icon}></i>
+            </span>
+            <span className="app-nav-label">{name}</span>
+            <i className="fas fa-chevron-right app-nav-arrow" aria-hidden="true"></i>
         </NavLink>
     )
 }
