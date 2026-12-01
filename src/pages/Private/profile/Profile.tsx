@@ -9,6 +9,7 @@ import { useState, useEffect, useCallback } from "react";
 import FormSkeleton from "../../../components/FormSkeleton";
 import type { ProfileResponse } from "../../../core/profile/types/profile.types";
 import { useI18n } from "../../../core/i18n/useI18n";
+import { PasskeysManager } from "./PasskeysManager";
 
 export const Profile = () => {
     const queryClient = useQueryClient();
@@ -136,7 +137,8 @@ export const Profile = () => {
                         <p className="page-subtitle">{t('profile_subtitle')}</p>
                     </div>
                 </div>
-                <div className="soft-card overflow-hidden rounded-2xl">
+                <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(300px,0.9fr)]">
+                <div className="order-last soft-card overflow-hidden rounded-2xl lg:order-first">
                     <div className="border-b border-gray-200 p-6">
                         <div className="flex flex-col md:flex-row items-center">
                             <div className="mb-4 md:mb-0 md:mr-6">
@@ -371,6 +373,10 @@ export const Profile = () => {
                                 </form>
                         }
                     </div>
+                </div>
+                <div className="order-first lg:order-last">
+                    <PasskeysManager />
+                </div>
                 </div>
             </section>
         </>

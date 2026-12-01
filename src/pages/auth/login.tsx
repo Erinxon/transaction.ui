@@ -12,6 +12,8 @@ import { useAuth } from '../../core/auth/context/useAuth';
 import { isAdminToken } from '../../utils';
 import { AppRoutes } from '../../models/AppRoutes';
 import { useI18n } from '../../core/i18n/useI18n';
+import { loginWithPasskey } from '../../core/auth/services/passkeyApi';
+import { Fingerprint, KeyRound, LoaderCircle, ShieldCheck } from 'lucide-react';
 
 const TWO_FACTOR_CODE_LENGTH = 6;
 
@@ -52,7 +54,30 @@ export const Login = () => {
         }
     });
 
-    const isPending = isLoginPending || isVerifyCodePending;
+    const { mutate: passkeyLoginMutate, isPending: isPasskeyLoginPending } = useMutation({
+        mutationFn: loginWithPasskey,
+        onSuccess: (response) => {
+            setErrorMsg('');
+            if (response.accessToken && response.refreshToken) {
+                saveTokens({
+                    accessToken: response.accessToken,
+                    refreshToken: response.refreshToken,
+                    requiresTwoFactor: false,
+                    message: response.message,
+                });
+                navigate(getRedirectPathByRole(response.accessToken), { replace: true });
+                return;
+            }
+
+            setErrorMsg(t('passkey_error'));
+        },
+        onError: (error) => {
+            const axiosError = error as AxiosError;
+            setErrorMsg(axiosError.response?.status === 429 ? t('passkey_rate_limited') : t('passkey_error'));
+        },
+    });
+
+    const isPending = isLoginPending || isVerifyCodePending || isPasskeyLoginPending;
 
     const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormValues>({
         resolver: zodResolver(schema),
@@ -240,6 +265,37 @@ export const Login = () => {
                         >
                             {isPending ? t('login_processing') : isTwoFactorStep ? t('login_verify') : t('login_submit')}
                         </button>
+
+                        {!isTwoFactorStep && (
+                            <div className="mt-4">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setErrorMsg('');
+                                        passkeyLoginMutate();
+                                    }}
+                                    disabled={isPending}
+                                    className="passkey-login-button group flex w-full items-center gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-teal-50 p-3 text-left shadow-sm transition duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    <span className="passkey-login-button__icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm transition">
+                                        {isPasskeyLoginPending
+                                            ? <LoaderCircle size={21} className="animate-spin" aria-hidden="true" />
+                                            : <Fingerprint size={22} strokeWidth={2} aria-hidden="true" />}
+                                    </span>
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block font-semibold text-gray-800">
+                                            {isPasskeyLoginPending ? t('login_processing') : t('passkey_login')}
+                                        </span>
+                                        <span className="mt-0.5 block text-xs text-gray-500">{t('passkey_login_hint')}</span>
+                                    </span>
+                                    <span className="hidden items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 text-xs font-medium text-emerald-700 sm:inline-flex">
+                                        <ShieldCheck size={14} aria-hidden="true" />
+                                        {t('passkey_security_badge')}
+                                    </span>
+                                    <KeyRound size={17} className="mr-1 shrink-0 text-emerald-600 transition group-hover:translate-x-0.5" aria-hidden="true" />
+                                </button>
+                            </div>
+                        )}
 
                         {errorMsg && !isTwoFactorStep && (
                             <Alert  type='error'  message={errorMsg} className='mt-2' onClose={() => setErrorMsg('')}/>

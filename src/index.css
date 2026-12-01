@@ -226,6 +226,37 @@ body {
 	box-shadow: 0 0 0 4px var(--ring);
 }
 
+.passkey-login-button {
+	cursor: pointer;
+	transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.passkey-login-button:not(:disabled):hover {
+	transform: translateY(-2px);
+	border-color: #34a879;
+	background: linear-gradient(105deg, #dff7e9 0%, #f0fbf5 52%, #e0f6f1 100%);
+	box-shadow: 0 10px 24px rgba(15, 122, 83, 0.2);
+}
+
+.passkey-login-button:not(:disabled):hover .passkey-login-button__icon {
+	background: #0a5a3d;
+	transform: scale(1.06);
+}
+
+.passkey-login-button:not(:disabled):active {
+	transform: translateY(0);
+	box-shadow: 0 3px 10px rgba(15, 122, 83, 0.16);
+}
+
+.passkey-login-button:focus-visible {
+	outline: 3px solid rgba(15, 122, 83, 0.35);
+	outline-offset: 3px;
+}
+
+.passkey-login-button:disabled {
+	cursor: not-allowed;
+}
+
 .btn-primary {
 	color: #effff8;
 	background: linear-gradient(145deg, #1a9667, #127f58);

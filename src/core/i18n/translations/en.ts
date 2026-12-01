@@ -175,6 +175,10 @@ export const en: Record<TranslationKey, string> = {
   login_error_unexpected: "Unexpected error, please try again later",
   login_2fa_required_code: "Enter the 6-digit verification code.",
   login_2fa_sent: "A code was sent to your email to continue.",
+  passkey_login: "Sign in with passkey",
+  passkey_login_hint: "Use your fingerprint, face, or device PIN.",
+  passkey_error: "The passkey operation could not be completed. Check your device and try again.",
+  passkey_rate_limited: "Too many attempts. Wait a minute and try again.",
 
   // ─── Register ─────────────────────────────────────────────────
   reg_title: "Create account",
@@ -313,6 +317,21 @@ export const en: Record<TranslationKey, string> = {
   profile_openai_change: "Change",
   profile_openai_remove: "Remove",
   profile_openai_help: "Get your key at platform.openai.com/api-keys",
+  passkey_title: "Passkeys",
+  passkey_description: "Register and manage passkeys for this account to sign in without a password.",
+  passkey_security_badge: "Secure sign-in",
+  passkey_add_hint: "Choose a name that helps you recognize this device.",
+  passkey_default_name: "This device",
+  passkey_name: "Passkey name",
+  passkey_add: "Add passkey",
+  passkey_registering: "Registering...",
+  passkey_registered_title: "Your devices",
+  passkey_loading: "Loading passkeys...",
+  passkey_empty_title: "No passkeys yet",
+  passkey_empty: "No passkeys registered.",
+  passkey_created: "Created",
+  passkey_delete: "Delete",
+  passkey_deleting: "Deleting...",
 
   // ─── Document import ──────────────────────────────────────────
   tx_import_document: "Import document",

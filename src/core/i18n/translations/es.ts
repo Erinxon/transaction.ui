@@ -173,6 +173,10 @@ export const es = {
   login_error_unexpected: "Error inesperado, intenta más tarde",
   login_2fa_required_code: "Ingresa el código de verificación de 6 dígitos.",
   login_2fa_sent: "Se envió un código a tu correo para continuar.",
+  passkey_login: "Iniciar sesión con passkey",
+  passkey_login_hint: "Usa tu huella, rostro o PIN del dispositivo.",
+  passkey_error: "No se pudo completar la operación con passkey. Comprueba el dispositivo e inténtalo de nuevo.",
+  passkey_rate_limited: "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
 
   // ─── Register ─────────────────────────────────────────────────
   reg_title: "Crear cuenta",
@@ -311,6 +315,21 @@ export const es = {
   profile_openai_change: "Cambiar",
   profile_openai_remove: "Eliminar",
   profile_openai_help: "Obtén tu clave en platform.openai.com/api-keys",
+  passkey_title: "Passkeys",
+  passkey_description: "Registra y administra las passkeys de esta cuenta para iniciar sesión sin contraseña.",
+  passkey_security_badge: "Inicio seguro",
+  passkey_add_hint: "Usa un nombre que te ayude a reconocer este dispositivo.",
+  passkey_default_name: "Este dispositivo",
+  passkey_name: "Nombre de la passkey",
+  passkey_add: "Agregar passkey",
+  passkey_registering: "Registrando...",
+  passkey_registered_title: "Tus dispositivos",
+  passkey_loading: "Cargando passkeys...",
+  passkey_empty_title: "Aún no tienes passkeys",
+  passkey_empty: "No hay passkeys registradas.",
+  passkey_created: "Creada",
+  passkey_delete: "Eliminar",
+  passkey_deleting: "Eliminando...",
 
   // ─── Document import ──────────────────────────────────────────
   tx_import_document: "Importar documento",
