@@ -1,6 +1,8 @@
 import type { TranslationKey } from './es';
 
 export const en: Record<TranslationKey, string> = {
+  api_rate_limited: "You are making too many requests. Please wait a moment before trying again.",
+
   // ─── Navigation ──────────────────────────────────────────────
   nav_dashboard: "Dashboard",
   nav_transactions: "Transactions",

@@ -1,5 +1,13 @@
-import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import axios, { isAxiosError, type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { isTokenValid } from '../../utils';
+
+export const API_RATE_LIMIT_EVENT = 'api:rate-limit';
+
+const notifyRateLimit = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(API_RATE_LIMIT_EVENT));
+  }
+};
 
 // Extiende la config para marcar reintentos y evitar bucles infinitos.
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
@@ -64,9 +72,17 @@ const refreshSession = async (refreshTokenValue: string): Promise<string | null>
 };
 
 const refreshAccessToken = async (refreshToken: string): Promise<string | null> => {
-  const { data } = await axios.post<RefreshResponse>(`${import.meta.env.VITE_API_URL}/auth/refresh`, {
-    refreshToken: refreshToken
-  });
+  let data: RefreshResponse;
+  try {
+    ({ data } = await axios.post<RefreshResponse>(`${import.meta.env.VITE_API_URL}/auth/refresh`, {
+      refreshToken: refreshToken
+    }));
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 429) {
+      notifyRateLimit();
+    }
+    throw error;
+  }
 
   const payload = (data?.data ?? data) as RefreshResponse;
 
@@ -153,6 +169,10 @@ api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const originalRequest = error.config as RetryableRequestConfig | undefined;
+
+    if (error.response?.status === 429) {
+      notifyRateLimit();
+    }
 
     if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
       if (originalRequest.url?.includes('/auth/refresh')) {

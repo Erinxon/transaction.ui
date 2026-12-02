@@ -1,4 +1,6 @@
 export const es = {
+  api_rate_limited: "Estás realizando demasiadas solicitudes. Espera un momento antes de volver a intentarlo.",
+
   // ─── Navigation ──────────────────────────────────────────────
   nav_dashboard: "Dashboard",
   nav_transactions: "Transacciones",
