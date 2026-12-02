@@ -8,6 +8,8 @@ import { useTheme } from "../../core/theme/useTheme";
 import { useI18n } from "../../core/i18n/useI18n";
 import { useQuery } from "@tanstack/react-query";
 import { getProfile } from "../../core/profile/services/profileApi";
+import { Check, Palette, RotateCcw } from "lucide-react";
+import type { FontFamily, FontSize, ThemeAccent } from "../../core/theme/ThemeContext";
 
 interface Props {
     children: ReactNode
@@ -19,10 +21,24 @@ export const Layout = ({ children }: Props) => {
     const isAdmin = isAdminToken(localStorage.getItem('accessToken'));
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [isMobileView, setIsMobileView] = useState<boolean>(() => window.innerWidth < 1024);
-    const { theme, toggleTheme } = useTheme();
+    const {
+        theme,
+        toggleTheme,
+        accent,
+        setAccent,
+        customAccentColor,
+        setCustomAccentColor,
+        fontSize,
+        setFontSize,
+        fontFamily,
+        setFontFamily,
+        resetAppearance,
+    } = useTheme();
     const { t, toggleLocale, locale } = useI18n();
     const [langDropdownOpen, setLangDropdownOpen] = useState(false);
+    const [appearanceOpen, setAppearanceOpen] = useState(false);
     const langDropdownRef = useRef<HTMLDivElement>(null);
+    const appearanceMenuRef = useRef<HTMLDivElement>(null);
     const { data: profile } = useQuery({
         queryKey: ["getProfile"],
         queryFn: () => getProfile(),
@@ -37,6 +53,9 @@ export const Layout = ({ children }: Props) => {
         const handleClickOutside = (e: MouseEvent) => {
             if (langDropdownRef.current && !langDropdownRef.current.contains(e.target as Node)) {
                 setLangDropdownOpen(false);
+            }
+            if (appearanceMenuRef.current && !appearanceMenuRef.current.contains(e.target as Node)) {
+                setAppearanceOpen(false);
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
@@ -72,6 +91,30 @@ export const Layout = ({ children }: Props) => {
         closeSidebar();
         navigate(AppRoutes.login, { replace: true });
     }
+
+    const appearanceAccentOptions: { value: ThemeAccent; label: string; swatchClass: string }[] = [
+        { value: 'forest', label: t('appearance_forest'), swatchClass: 'appearance-swatch-forest' },
+        { value: 'ocean', label: t('appearance_ocean'), swatchClass: 'appearance-swatch-ocean' },
+        { value: 'violet', label: t('appearance_violet'), swatchClass: 'appearance-swatch-violet' },
+        { value: 'rose', label: t('appearance_rose'), swatchClass: 'appearance-swatch-rose' },
+        { value: 'amber', label: t('appearance_amber'), swatchClass: 'appearance-swatch-amber' },
+        { value: 'cyan', label: t('appearance_cyan'), swatchClass: 'appearance-swatch-cyan' },
+        { value: 'ruby', label: t('appearance_ruby'), swatchClass: 'appearance-swatch-ruby' },
+        { value: 'slate', label: t('appearance_slate'), swatchClass: 'appearance-swatch-slate' },
+        { value: 'coral', label: t('appearance_coral'), swatchClass: 'appearance-swatch-coral' },
+    ];
+    const appearanceFontSizeOptions: { value: FontSize; label: string }[] = [
+        { value: 'small', label: t('appearance_small') },
+        { value: 'medium', label: t('appearance_medium') },
+        { value: 'large', label: t('appearance_large') },
+    ];
+    const appearanceFontOptions: { value: FontFamily; label: string }[] = [
+        { value: 'modern', label: t('appearance_font_modern') },
+        { value: 'system', label: t('appearance_font_system') },
+        { value: 'rounded', label: t('appearance_font_rounded') },
+        { value: 'serif', label: t('appearance_font_serif') },
+        { value: 'mono', label: t('appearance_font_mono') },
+    ];
 
     return (
         <div className="app-shell">
@@ -220,6 +263,112 @@ export const Layout = ({ children }: Props) => {
                         >
                             <i className={theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon'} />
                         </button>
+
+                        <div className="appearance-menu-wrapper" ref={appearanceMenuRef}>
+                            <button
+                                className={`topbar-icon-btn ${appearanceOpen ? 'is-selected' : ''}`}
+                                onClick={() => setAppearanceOpen((isOpen) => !isOpen)}
+                                aria-label={t('appearance_title')}
+                                aria-haspopup="dialog"
+                                aria-expanded={appearanceOpen}
+                                title={t('appearance_title')}
+                            >
+                                <Palette size={18} aria-hidden="true" />
+                            </button>
+                            {appearanceOpen && (
+                                <section className="appearance-panel" role="dialog" aria-labelledby="appearance-panel-title">
+                                    <header className="appearance-panel-header">
+                                        <div>
+                                            <h2 id="appearance-panel-title">{t('appearance_title')}</h2>
+                                            <p>{t('appearance_description')}</p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            className="appearance-reset-button"
+                                            onClick={resetAppearance}
+                                        >
+                                            <RotateCcw size={13} aria-hidden="true" />
+                                            {t('appearance_reset')}
+                                        </button>
+                                    </header>
+
+                                    <div className="appearance-panel-section">
+                                        <h3>{t('appearance_accent')}</h3>
+                                        <div className="appearance-accent-options">
+                                            {appearanceAccentOptions.map((option) => (
+                                                <button
+                                                    key={option.value}
+                                                    type="button"
+                                                    className={`appearance-accent-option ${accent === option.value ? 'is-selected' : ''}`}
+                                                    onClick={() => setAccent(option.value)}
+                                                    aria-pressed={accent === option.value}
+                                                    title={option.label}
+                                                >
+                                                    <span className={`appearance-color-swatch ${option.swatchClass}`} />
+                                                    <span>{option.label}</span>
+                                                    {accent === option.value && <Check size={14} aria-hidden="true" />}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <label className={`appearance-custom-accent ${accent === 'custom' ? 'is-selected' : ''}`}>
+                                            <span className="appearance-custom-accent-copy">
+                                                <span
+                                                    className="appearance-color-swatch"
+                                                    style={{ backgroundColor: customAccentColor }}
+                                                />
+                                                <span>{t('appearance_custom_color')}</span>
+                                                <code>{customAccentColor.toUpperCase()}</code>
+                                                {accent === 'custom' && <Check size={14} aria-hidden="true" />}
+                                            </span>
+                                            <input
+                                                type="color"
+                                                value={customAccentColor}
+                                                onChange={(event) => setCustomAccentColor(event.currentTarget.value)}
+                                                aria-label={t('appearance_custom_color')}
+                                            />
+                                        </label>
+                                    </div>
+
+                                    <div className="appearance-panel-section">
+                                        <h3>{t('appearance_text_size')}</h3>
+                                        <div className="appearance-size-options">
+                                            {appearanceFontSizeOptions.map((option) => (
+                                                <button
+                                                    key={option.value}
+                                                    type="button"
+                                                    className={`appearance-size-option ${fontSize === option.value ? 'is-selected' : ''}`}
+                                                    onClick={() => setFontSize(option.value)}
+                                                    aria-pressed={fontSize === option.value}
+                                                >
+                                                    <span className={`appearance-size-sample appearance-size-sample-${option.value}`}>A</span>
+                                                    {option.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div className="appearance-panel-section">
+                                        <label htmlFor="appearance-font-family">{t('appearance_font_family')}</label>
+                                        <select
+                                            id="appearance-font-family"
+                                            className="appearance-font-select"
+                                            value={fontFamily}
+                                            onChange={(event) => {
+                                                const value = event.currentTarget.value;
+                                                const selectedFont = appearanceFontOptions.find((option) => option.value === value);
+                                                if (selectedFont) {
+                                                    setFontFamily(selectedFont.value);
+                                                }
+                                            }}
+                                        >
+                                            {appearanceFontOptions.map((option) => (
+                                                <option key={option.value} value={option.value}>{option.label}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </section>
+                            )}
+                        </div>
 
                         <div className="relative" ref={langDropdownRef}>
                             <button
