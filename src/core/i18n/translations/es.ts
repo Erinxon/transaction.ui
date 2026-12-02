@@ -430,6 +430,7 @@ export const es = {
   landing_nav: "Navegación principal",
   landing_sign_in: "Iniciar sesión",
   landing_create_account: "Crear cuenta",
+  landing_dashboard: "Dashboard",
   landing_select_language: "Seleccionar idioma",
   landing_language_spanish: "Español",
   landing_language_english: "Inglés",

@@ -432,6 +432,7 @@ export const en: Record<TranslationKey, string> = {
   landing_nav: "Main navigation",
   landing_sign_in: "Sign in",
   landing_create_account: "Create account",
+  landing_dashboard: "Dashboard",
   landing_select_language: "Select language",
   landing_language_spanish: "Spanish",
   landing_language_english: "English",

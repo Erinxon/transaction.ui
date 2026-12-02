@@ -6,6 +6,7 @@ import {
     ChevronDown,
     FileSpreadsheet,
     Fingerprint,
+    LayoutDashboard,
     Landmark,
     LineChart,
     ReceiptText,
@@ -16,12 +17,15 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../core/auth/context/useAuth'
 import { useI18n } from '../core/i18n/useI18n'
 import { AppRoutes } from '../models/AppRoutes'
 import './Landing.css'
 
 export const Landing = () => {
     const { locale, toggleLocale, t } = useI18n()
+    const { accessToken, refreshToken } = useAuth()
+    const isAuthenticated = Boolean(accessToken || refreshToken)
     const [languageOpen, setLanguageOpen] = useState(false)
     const languageMenuRef = useRef<HTMLDivElement>(null)
 
@@ -91,10 +95,18 @@ export const Landing = () => {
                             </div>
                         )}
                     </div>
-                    <Link className="landing-login" to={AppRoutes.login}>{t('landing_sign_in')}</Link>
-                    <Link className="landing-start" to={AppRoutes.register}>
-                        {t('landing_create_account')} <ArrowRight size={15} />
-                    </Link>
+                    {isAuthenticated ? (
+                        <Link className="landing-start" to={`${AppRoutes.private.root}/${AppRoutes.private.dashboard}`}>
+                            <LayoutDashboard size={16} /> {t('landing_dashboard')}
+                        </Link>
+                    ) : (
+                        <>
+                            <Link className="landing-login" to={AppRoutes.login}>{t('landing_sign_in')}</Link>
+                            <Link className="landing-start" to={AppRoutes.register}>
+                                {t('landing_create_account')} <ArrowRight size={15} />
+                            </Link>
+                        </>
+                    )}
                 </div>
             </nav>
 
@@ -111,18 +123,22 @@ export const Landing = () => {
                     <p className="landing-description">
                         {t('landing_description')}
                     </p>
-                    <div className="landing-cta">
-                        <Link className="landing-cta-primary" to={AppRoutes.register}>
-                            {t('landing_start_free')} <ArrowRight size={17} />
-                        </Link>
-                        <Link className="landing-cta-secondary" to={AppRoutes.login}>
-                            {t('landing_has_account')}
-                        </Link>
-                    </div>
-                    <div className="landing-proof">
-                        <span><Check size={14} /> {t('landing_no_card')}</span>
-                        <span><Check size={14} /> {t('landing_quick_setup')}</span>
-                    </div>
+                    {!isAuthenticated && (
+                        <>
+                            <div className="landing-cta">
+                                <Link className="landing-cta-primary" to={AppRoutes.register}>
+                                    {t('landing_start_free')} <ArrowRight size={17} />
+                                </Link>
+                                <Link className="landing-cta-secondary" to={AppRoutes.login}>
+                                    {t('landing_has_account')}
+                                </Link>
+                            </div>
+                            <div className="landing-proof">
+                                <span><Check size={14} /> {t('landing_no_card')}</span>
+                                <span><Check size={14} /> {t('landing_quick_setup')}</span>
+                            </div>
+                        </>
+                    )}
                 </div>
 
                 <div className="landing-preview" aria-label={t('landing_preview_label')}>
@@ -240,9 +256,11 @@ export const Landing = () => {
                     <span className="landing-final-cta-eyebrow">{t('landing_final_eyebrow')}</span>
                     <h2>{t('landing_final_title')}</h2>
                     <p>{t('landing_final_description')}</p>
-                    <Link className="landing-final-cta-button" to={AppRoutes.register}>
-                        {t('landing_start_free')} <ArrowRight size={17} />
-                    </Link>
+                    {!isAuthenticated && (
+                        <Link className="landing-final-cta-button" to={AppRoutes.register}>
+                            {t('landing_start_free')} <ArrowRight size={17} />
+                        </Link>
+                    )}
                     <span className="landing-final-decoration landing-final-decoration-one" />
                     <span className="landing-final-decoration landing-final-decoration-two" />
                 </div>
@@ -256,10 +274,12 @@ export const Landing = () => {
             <span className="landing-footer-rights">
                 {t('landing_footer_rights', { year: new Date().getFullYear() })}
             </span>
-            <div className="landing-footer-links">
-                <Link to={AppRoutes.login}>{t('landing_sign_in')}</Link>
-                <Link to={AppRoutes.register}>{t('landing_create_account')}</Link>
-            </div>
+            {!isAuthenticated && (
+                <div className="landing-footer-links">
+                    <Link to={AppRoutes.login}>{t('landing_sign_in')}</Link>
+                    <Link to={AppRoutes.register}>{t('landing_create_account')}</Link>
+                </div>
+            )}
         </footer>
         </>
     )
