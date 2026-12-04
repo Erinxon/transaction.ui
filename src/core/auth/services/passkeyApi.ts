@@ -60,6 +60,10 @@ interface CredentialEnvelope {
   credentialJson: string;
 }
 
+interface PasskeyRegistrationRequest extends CredentialEnvelope {
+  name: string;
+}
+
 const fromBase64Url = (value: string): Uint8Array => {
   const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
   const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
@@ -117,7 +121,10 @@ const serializeCredential = (credential: PublicKeyCredential): string => {
   throw new Error('Unsupported WebAuthn credential response.');
 };
 
-export const registerPasskey = async (name: string): Promise<CredentialResponse> => {
+export const registerPasskey = async (
+  name: string,
+  onRequestBody?: (requestBody: PasskeyRegistrationRequest) => void,
+): Promise<CredentialResponse> => {
   assertWebAuthnAvailable();
   const optionsResponse = await api.post<RegistrationOptionsJson>(
     '/auth/passkeys/registration-options',
@@ -140,9 +147,11 @@ export const registerPasskey = async (name: string): Promise<CredentialResponse>
     throw new Error('No WebAuthn credential was created.');
   }
 
+  const requestBody = { credentialJson: serializeCredential(credential), name };
+  onRequestBody?.(requestBody);
   const saved = await api.post<CredentialResponse>(
     '/auth/passkeys/register',
-    { credentialJson: serializeCredential(credential), name },
+    requestBody,
     { withCredentials: true },
   );
   return saved.data;

@@ -356,6 +356,8 @@ export const en: Record<TranslationKey, string> = {
   passkey_device_mac: "Mac",
   passkey_device_windows: "Windows PC",
   passkey_device_linux: "Linux PC",
+  passkey_debug_payload_title: "JSON sent to /auth/passkeys/register (temporary debugging)",
+  passkey_debug_payload_warning: "Contains ceremony data and the credential identifier. Do not share it publicly. It does not include cookies or other HTTP headers.",
   passkey_name: "Passkey name",
   passkey_add: "Add passkey",
   passkey_registering: "Registering...",
