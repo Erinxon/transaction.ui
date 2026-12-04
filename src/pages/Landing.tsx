@@ -96,7 +96,7 @@ export const Landing = () => {
                         )}
                     </div>
                     {isAuthenticated ? (
-                        <Link className="landing-start" to={`${AppRoutes.private.root}/${AppRoutes.private.dashboard}`}>
+                        <Link className="landing-start landing-dashboard" to={`${AppRoutes.private.root}/${AppRoutes.private.dashboard}`}>
                             <LayoutDashboard size={16} /> {t('landing_dashboard')}
                         </Link>
                     ) : (

@@ -291,6 +291,19 @@
     transition: background .18s ease, border-color .18s ease, color .18s ease;
 }
 
+.landing-language > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.landing-language > svg {
+    display: block;
+    flex: 0 0 auto;
+    transform: translateY(1px);
+}
+
 .landing-language:hover,
 .landing-language[aria-expanded="true"] {
     border-color: #b8d7c4;
@@ -1059,13 +1072,14 @@
     }
 
     .landing-preview {
-        min-height: 470px;
+        min-height: 0;
+        padding-top: 40px;
         justify-content: center;
     }
 
     .preview-demo-badge {
-        top: 16px;
-        left: 10%;
+        top: 0;
+        left: max(0px, calc((100% - 690px) / 2));
     }
 
     .landing-features {
@@ -1086,13 +1100,15 @@
     .preview-window {
         position: relative;
         right: auto;
-        width: 690px;
-        transform: scale(.82) perspective(1400px) rotateY(-2deg);
+        width: min(690px, 100%);
+        height: auto;
+        min-height: 440px;
+        transform: none;
     }
 
     .preview-float-security {
-        right: 14%;
-        bottom: 22px;
+        right: max(12px, calc((100% - 690px) / 2));
+        bottom: 12px;
     }
 
     .landing-final-cta {
@@ -1111,27 +1127,57 @@
 
 @media (max-width: 560px) {
     .landing-brand {
-        font-size: 16px;
+        gap: 7px;
+        font-size: 14px;
     }
 
-    .landing-start {
-        padding: 10px 12px;
+    .landing-brand-mark {
+        width: 34px;
+        height: 34px;
     }
 
-    .landing-start svg {
+    .landing-nav-actions .landing-start {
+        gap: 5px;
+        padding: 9px 10px;
+        font-size: 12px;
+    }
+
+    .landing-start:not(.landing-dashboard) svg {
         display: none;
     }
 
     .landing-nav {
+        width: calc(100% - 24px);
+        min-height: 60px;
+        height: auto;
+        gap: 6px;
+        margin-top: 10px;
         padding: 0 10px;
     }
 
+    .landing-nav-actions {
+        gap: 5px;
+    }
+
+    .landing-language {
+        min-width: 40px;
+        height: 36px;
+        gap: 4px;
+        padding: 0 7px;
+    }
+
+    .landing-nav-actions a {
+        white-space: nowrap;
+    }
+
     .landing-hero {
+        width: calc(100% - 32px);
         padding-top: 34px;
     }
 
     .landing-copy h1 {
-        font-size: 42px;
+        font-size: clamp(34px, 10.5vw, 42px);
+        overflow-wrap: anywhere;
     }
 
     .landing-description {
@@ -1150,24 +1196,110 @@
     }
 
     .landing-proof {
+        flex-wrap: wrap;
+        justify-content: center;
         gap: 10px;
     }
 
     .landing-preview {
-        width: calc(100% + 32px);
-        min-height: 420px;
-        margin-left: -16px;
+        width: 100%;
+        min-height: 0;
+        margin: 0;
+        padding-top: 38px;
     }
 
     .preview-window {
-        width: 620px;
-        height: 430px;
-        transform: scale(.66) perspective(1400px);
+        width: 100%;
+        min-height: 0;
+        grid-template-columns: 38px minmax(0, 1fr);
+        border-radius: 15px;
+        transform: none;
+    }
+
+    .landing-preview:hover .preview-window {
+        transform: none;
+    }
+
+    .preview-sidebar {
+        gap: 16px;
+    }
+
+    .preview-mini-brand {
+        width: 28px;
+        height: 28px;
+    }
+
+    .preview-nav-dot {
+        width: 18px;
+        height: 18px;
+    }
+
+    .preview-content {
+        min-width: 0;
+        padding: 14px 10px;
+    }
+
+    .preview-header {
+        height: 44px;
+    }
+
+    .preview-header strong {
+        font-size: 13px;
+    }
+
+    .preview-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .preview-card {
+        min-width: 0;
+        height: 96px;
+        padding: 8px 6px;
+    }
+
+    .preview-card-label {
+        gap: 3px;
+        font-size: 8px;
+    }
+
+    .preview-card-label svg {
+        width: 12px;
+        height: 12px;
+        flex: 0 0 auto;
+    }
+
+    .preview-card strong {
+        margin-top: 13px;
+        font-size: 12px;
+        letter-spacing: -.03em;
+    }
+
+    .preview-panels {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .preview-chart {
+        height: 150px;
+        padding: 12px;
+    }
+
+    .chart-bars {
+        height: 88px;
+        margin-top: 10px;
+    }
+
+    .chart-bars span {
+        width: 18px;
+    }
+
+    .preview-transactions {
+        display: none;
     }
 
     .preview-demo-badge {
-        top: 10px;
-        left: 4%;
+        top: 0;
+        left: 0;
     }
 
     .preview-float-security {
@@ -1198,6 +1330,7 @@
         min-height: 0;
         flex-wrap: wrap;
         justify-content: center;
+        gap: 12px;
         padding: 22px 0;
         text-align: center;
     }
@@ -1205,5 +1338,24 @@
     .landing-footer .landing-brand {
         width: 100%;
         justify-content: center;
+    }
+
+    .landing-footer-rights {
+        width: 100%;
+        line-height: 1.5;
+    }
+}
+
+@media (max-width: 360px) {
+    .preview-window {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .preview-sidebar {
+        display: none;
+    }
+
+    .preview-content {
+        padding-inline: 12px;
     }
 }
