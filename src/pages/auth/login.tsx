@@ -9,7 +9,7 @@ import type { AxiosError } from 'axios';
 import { useMutation } from '@tanstack/react-query';
 import { verifyTwoFactorCode } from '../../core/auth/services/authApi';
 import { useAuth } from '../../core/auth/context/useAuth';
-import { isAdminToken } from '../../utils';
+import { isAdminToken, isMobileDevice } from '../../utils';
 import { AppRoutes } from '../../models/AppRoutes';
 import { useI18n } from '../../core/i18n/useI18n';
 import { loginWithPasskey, PasskeyLoginError } from '../../core/auth/services/passkeyApi';
@@ -20,6 +20,7 @@ const TWO_FACTOR_CODE_LENGTH = 6;
 export const Login = () => {
     const navigate = useNavigate()
     const { t } = useI18n()
+    const isMobile = isMobileDevice()
     const [errorMsg, setErrorMsg] = useState('')
     const [isTwoFactorStep, setIsTwoFactorStep] = useState(false)
     const { mutate: loginMutate, isPending: isLoginPending } = useLogin()
@@ -283,7 +284,7 @@ export const Login = () => {
                             {isPending ? t('login_processing') : isTwoFactorStep ? t('login_verify') : t('login_submit')}
                         </button>
 
-                        {!isTwoFactorStep && (
+                        {!isTwoFactorStep && !isMobile && (
                             <div className="mt-4">
                                 <button
                                     type="button"

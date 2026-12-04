@@ -8,6 +8,7 @@ import {
   type Passkey,
 } from '../../../core/auth/services/passkeyApi';
 import { useI18n } from '../../../core/i18n/useI18n';
+import { isMobileDevice } from '../../../utils';
 import { isAxiosError } from 'axios';
 import {
   CalendarDays,
@@ -27,6 +28,7 @@ const getPasskeyError = (error: unknown, fallback: string, rateLimited: string):
 export const PasskeysManager = () => {
   const queryClient = useQueryClient();
   const { t, locale } = useI18n();
+  const isMobile = isMobileDevice();
   const [name, setName] = useState(() => {
     if (typeof navigator === 'undefined') return t('passkey_default_name');
 
@@ -105,39 +107,41 @@ export const PasskeysManager = () => {
         )}
         {isError && <Alert type="error" className="mb-4" message={t('passkey_error')} />}
 
-        <div className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4 sm:p-5">
-          <div className="mb-4 flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm">
-              <Plus size={19} aria-hidden="true" />
-            </span>
-            <div>
-              <h3 className="text-sm font-semibold text-gray-800">{t('passkey_add')}</h3>
-              <p className="text-xs text-gray-500">{t('passkey_add_hint')}</p>
+        {!isMobile && (
+          <div className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4 sm:p-5">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm">
+                <Plus size={19} aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-gray-800">{t('passkey_add')}</h3>
+                <p className="text-xs text-gray-500">{t('passkey_add_hint')}</p>
+              </div>
+            </div>
+            <div className="flex flex-col gap-3">
+              <label className="min-w-0 flex-1">
+                <span className="sr-only">{t('passkey_name')}</span>
+                <input
+                  aria-label={t('passkey_name')}
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                  value={name}
+                  onChange={(event) => setName(event.currentTarget.value)}
+                />
+              </label>
+              <button
+                type="button"
+                className="btn-modern btn-primary inline-flex w-full items-center justify-center gap-2"
+                disabled={isCreating || !name.trim()}
+                onClick={handleRegister}
+              >
+                {isCreating
+                  ? <LoaderCircle size={17} className="animate-spin" aria-hidden="true" />
+                  : <Plus size={17} aria-hidden="true" />}
+                {isCreating ? t('passkey_registering') : t('passkey_add')}
+              </button>
             </div>
           </div>
-          <div className="flex flex-col gap-3">
-            <label className="min-w-0 flex-1">
-              <span className="sr-only">{t('passkey_name')}</span>
-              <input
-                aria-label={t('passkey_name')}
-                className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
-                value={name}
-                onChange={(event) => setName(event.currentTarget.value)}
-              />
-            </label>
-            <button
-              type="button"
-              className="btn-modern btn-primary inline-flex w-full items-center justify-center gap-2"
-              disabled={isCreating || !name.trim()}
-              onClick={handleRegister}
-            >
-              {isCreating
-                ? <LoaderCircle size={17} className="animate-spin" aria-hidden="true" />
-                : <Plus size={17} aria-hidden="true" />}
-              {isCreating ? t('passkey_registering') : t('passkey_add')}
-            </button>
-          </div>
-        </div>
+        )}
 
         <div>
           <div className="mb-3 flex items-center justify-between gap-3">
