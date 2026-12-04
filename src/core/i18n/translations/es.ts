@@ -354,8 +354,6 @@ export const es = {
   passkey_device_mac: "Mac",
   passkey_device_windows: "PC con Windows",
   passkey_device_linux: "PC con Linux",
-  passkey_debug_payload_title: "JSON enviado a /auth/passkeys/register (depuración temporal)",
-  passkey_debug_payload_warning: "Incluye datos de la ceremonia y el identificador de la credencial. No lo compartas públicamente. No incluye cookies ni otros encabezados HTTP.",
   passkey_name: "Nombre de la passkey",
   passkey_add: "Agregar passkey",
   passkey_registering: "Registrando...",

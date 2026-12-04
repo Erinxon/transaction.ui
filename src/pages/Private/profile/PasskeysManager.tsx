@@ -27,8 +27,6 @@ const getPasskeyError = (error: unknown, fallback: string, rateLimited: string):
 export const PasskeysManager = () => {
   const queryClient = useQueryClient();
   const { t, locale } = useI18n();
-  const isPasskeyDebugEnabled = new URLSearchParams(window.location.search).get('debugPasskey') === '1';
-  const [debugPayload, setDebugPayload] = useState<string | null>(null);
   const [name, setName] = useState(() => {
     if (typeof navigator === 'undefined') return t('passkey_default_name');
 
@@ -52,12 +50,7 @@ export const PasskeysManager = () => {
   });
 
   const { mutate: createPasskey, isPending: isCreating } = useMutation({
-    mutationFn: (passkeyName: string) => registerPasskey(
-      passkeyName,
-      isPasskeyDebugEnabled
-        ? (requestBody) => setDebugPayload(JSON.stringify(requestBody, null, 2))
-        : undefined,
-    ),
+    mutationFn: registerPasskey,
     onSuccess: async () => {
       setErrorMessage('');
       await queryClient.invalidateQueries({ queryKey: ['passkeys'] });
@@ -80,10 +73,7 @@ export const PasskeysManager = () => {
 
   const handleRegister = () => {
     const trimmedName = name.trim();
-    if (trimmedName) {
-      setDebugPayload(null);
-      createPasskey(trimmedName);
-    }
+    if (trimmedName) createPasskey(trimmedName);
   };
 
   return (
@@ -114,17 +104,6 @@ export const PasskeysManager = () => {
           <Alert type="error" className="mb-4" message={errorMessage} onClose={() => setErrorMessage('')} />
         )}
         {isError && <Alert type="error" className="mb-4" message={t('passkey_error')} />}
-        {isPasskeyDebugEnabled && debugPayload && (
-          <details className="rounded-xl border border-amber-300 bg-amber-50 p-4">
-            <summary className="cursor-pointer text-sm font-semibold text-amber-900">
-              {t('passkey_debug_payload_title')}
-            </summary>
-            <p className="mt-2 text-xs text-amber-900">{t('passkey_debug_payload_warning')}</p>
-            <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-white p-3 text-xs text-gray-800">
-              {debugPayload}
-            </pre>
-          </details>
-        )}
 
         <div className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4 sm:p-5">
           <div className="mb-4 flex items-center gap-3">
