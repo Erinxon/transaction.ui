@@ -27,7 +27,22 @@ const getPasskeyError = (error: unknown, fallback: string, rateLimited: string):
 export const PasskeysManager = () => {
   const queryClient = useQueryClient();
   const { t, locale } = useI18n();
-  const [name, setName] = useState(() => t('passkey_default_name'));
+  const [name, setName] = useState(() => {
+    if (typeof navigator === 'undefined') return t('passkey_default_name');
+
+    const userAgent = navigator.userAgent;
+    if (/iPhone/i.test(userAgent)) return t('passkey_device_iphone');
+    if (/iPad/i.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+      return t('passkey_device_ipad');
+    }
+    if (/Android/i.test(userAgent)) return t('passkey_device_android');
+    if (/Macintosh|Mac OS X/i.test(userAgent) || /Mac/i.test(navigator.platform)) {
+      return t('passkey_device_mac');
+    }
+    if (/Windows/i.test(userAgent) || /Win/i.test(navigator.platform)) return t('passkey_device_windows');
+    if (/Linux/i.test(userAgent) || /Linux/i.test(navigator.platform)) return t('passkey_device_linux');
+    return t('passkey_default_name');
+  });
   const [errorMessage, setErrorMessage] = useState('');
   const { data: passkeys = [], isLoading, isError } = useQuery({
     queryKey: ['passkeys'],

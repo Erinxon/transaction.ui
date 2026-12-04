@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import api from '../../api/axios';
 
 export interface Passkey {
@@ -26,6 +27,27 @@ export interface PasskeyLoginResponse {
   refreshToken: string;
   requiresTwoFactor: boolean;
   message: string;
+}
+
+export type PasskeyLoginStage = 'options' | 'device' | 'verification';
+
+export class PasskeyLoginError extends Error {
+  readonly stage: PasskeyLoginStage;
+  readonly httpStatus?: number;
+  readonly errorName?: string;
+  readonly hasNoHttpResponse: boolean;
+
+  constructor(
+    stage: PasskeyLoginStage,
+    cause: unknown,
+  ) {
+    super('Passkey login failed.');
+    this.name = 'PasskeyLoginError';
+    this.stage = stage;
+    this.httpStatus = isAxiosError(cause) ? cause.response?.status : undefined;
+    this.hasNoHttpResponse = isAxiosError(cause) && !cause.response;
+    this.errorName = cause instanceof Error ? cause.name : undefined;
+  }
 }
 
 interface CredentialResponse {
@@ -127,33 +149,42 @@ export const registerPasskey = async (name: string): Promise<CredentialResponse>
 };
 
 export const loginWithPasskey = async (): Promise<PasskeyLoginResponse> => {
-  assertWebAuthnAvailable();
-  const optionsResponse = await api.post<AssertionOptionsJson>(
-    '/auth/passkeys/login/options',
-    undefined,
-    { withCredentials: true },
-  );
-  const options = optionsResponse.data;
-  const publicKey: PublicKeyCredentialRequestOptions = {
-    ...options,
-    challenge: fromBase64Url(options.challenge),
-    allowCredentials: (options.allowCredentials ?? []).map(({ id, ...descriptor }) => ({
-      ...descriptor,
-      id: fromBase64Url(id),
-    })),
-  };
+  let stage: PasskeyLoginStage = 'device';
 
-  const credential = await navigator.credentials.get({ publicKey });
-  if (!(credential instanceof PublicKeyCredential)) {
-    throw new Error('No WebAuthn credential was obtained.');
+  try {
+    assertWebAuthnAvailable();
+    stage = 'options';
+    const optionsResponse = await api.post<AssertionOptionsJson>(
+      '/auth/passkeys/login/options',
+      undefined,
+      { withCredentials: true },
+    );
+    const options = optionsResponse.data;
+    const publicKey: PublicKeyCredentialRequestOptions = {
+      ...options,
+      challenge: fromBase64Url(options.challenge),
+      allowCredentials: (options.allowCredentials ?? []).map(({ id, ...descriptor }) => ({
+        ...descriptor,
+        id: fromBase64Url(id),
+      })),
+    };
+
+    stage = 'device';
+    const credential = await navigator.credentials.get({ publicKey });
+    if (!(credential instanceof PublicKeyCredential)) {
+      throw new Error('No WebAuthn credential was obtained.');
+    }
+
+    stage = 'verification';
+    const login = await api.post<PasskeyLoginResponse>(
+      '/auth/passkeys/login',
+      { credentialJson: serializeCredential(credential) } satisfies CredentialEnvelope,
+      { withCredentials: true },
+    );
+    return login.data;
+  } catch (error) {
+    throw new PasskeyLoginError(stage, error);
   }
-
-  const login = await api.post<PasskeyLoginResponse>(
-    '/auth/passkeys/login',
-    { credentialJson: serializeCredential(credential) } satisfies CredentialEnvelope,
-    { withCredentials: true },
-  );
-  return login.data;
 };
 
 export const getPasskeys = async (): Promise<Passkey[]> => {

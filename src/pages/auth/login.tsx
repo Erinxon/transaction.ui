@@ -12,7 +12,7 @@ import { useAuth } from '../../core/auth/context/useAuth';
 import { isAdminToken } from '../../utils';
 import { AppRoutes } from '../../models/AppRoutes';
 import { useI18n } from '../../core/i18n/useI18n';
-import { loginWithPasskey } from '../../core/auth/services/passkeyApi';
+import { loginWithPasskey, PasskeyLoginError } from '../../core/auth/services/passkeyApi';
 import { Fingerprint, KeyRound, LoaderCircle, ShieldCheck } from 'lucide-react';
 
 const TWO_FACTOR_CODE_LENGTH = 6;
@@ -72,6 +72,23 @@ export const Login = () => {
             setErrorMsg(t('passkey_error'));
         },
         onError: (error) => {
+            if (error instanceof PasskeyLoginError) {
+                const stageMessage = error.stage === 'options'
+                    ? t('passkey_error_options')
+                    : error.stage === 'verification'
+                        ? t('passkey_error_verification')
+                        : t('passkey_error_device');
+                const detail = error.httpStatus
+                    ? ` (HTTP ${error.httpStatus})`
+                    : error.hasNoHttpResponse
+                        ? ` (${t('passkey_error_no_response')})`
+                        : error.errorName
+                            ? ` (${error.errorName})`
+                            : '';
+                setErrorMsg(`${stageMessage}${detail}`);
+                return;
+            }
+
             const axiosError = error as AxiosError;
             setErrorMsg(axiosError.response?.status === 429 ? t('passkey_rate_limited') : t('passkey_error'));
         },
