@@ -55,6 +55,7 @@ export const Transactions = () => {
     const [page, setPage] = useState(1);
     const [perPage, setPerPage] = useState(10);
     const [transactionResponse, setTransactionResponse] = useState<TransactionResponse | null>(null);
+    const [isDuplicating, setIsDuplicating] = useState(false);
     const [sortField, setSortField] = useState("Date");
     const [sortDirection, setSortDirection] = useState<"ascending" | "descending">("descending");
     const [viewMode, setViewMode] = useState<ViewMode>("list");
@@ -232,6 +233,7 @@ export const Transactions = () => {
 
     const handleAdd = () => {
         setTransactionResponse(null);
+        setIsDuplicating(false);
         handleShowModal("add");
     };
 
@@ -239,10 +241,18 @@ export const Transactions = () => {
         reload();
         setIsOpen(false);
         setTransactionResponse(null);
+        setIsDuplicating(false);
     };
 
     const handleEdit = (transaction: TransactionResponse) => {
         setTransactionResponse(transaction);
+        setIsDuplicating(false);
+        handleShowModal("add");
+    };
+
+    const handleDuplicate = (transaction: TransactionResponse) => {
+        setTransactionResponse(transaction);
+        setIsDuplicating(true);
         handleShowModal("add");
     };
 
@@ -414,12 +424,15 @@ export const Transactions = () => {
             }));
     }, [calendarTransactions]);
 
-    const transactionActionButtons = (item: TransactionResponse) => (
-        <div className="flex items-center justify-end gap-2 text-sm font-medium">
-            <button className="cursor-pointer rounded-md px-2 py-1 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-900" onClick={() => handleEdit(item)}>
+    const transactionActionButtons = (item: TransactionResponse, centered = false) => (
+        <div className={`flex items-center ${centered ? "justify-center" : "justify-end"} gap-2 text-sm font-medium`}>
+            <button type="button" className="cursor-pointer rounded-md px-2 py-1 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-900" onClick={() => handleEdit(item)}>
                 <i className="fas fa-edit mr-1"></i>Editar
             </button>
-            <button className="cursor-pointer rounded-md px-2 py-1 text-rose-700 hover:bg-rose-50 hover:text-rose-900" onClick={() => handleDelete(item)}>
+            <button type="button" className="cursor-pointer rounded-md px-2 py-1 text-sky-700 hover:bg-sky-50 hover:text-sky-900" onClick={() => handleDuplicate(item)}>
+                <i className="fas fa-copy mr-1"></i>{t("tx_duplicate")}
+            </button>
+            <button type="button" className="cursor-pointer rounded-md px-2 py-1 text-rose-700 hover:bg-rose-50 hover:text-rose-900" onClick={() => handleDelete(item)}>
                 <i className="fas fa-trash mr-1"></i>Eliminar
             </button>
         </div>
@@ -692,7 +705,9 @@ export const Transactions = () => {
                                                 {t('tx_col_amount')} {sortField === "Amount" && (sortDirection === "ascending" ? "▲" : "▼")}
                                                 {sortField !== "Amount" && <NotSort />}
                                             </th>
-                                            <th className="text-right">{t('tx_col_actions')}</th>
+                                            <th>
+                                                <div className="ml-auto flex w-[264px] justify-center">{t('tx_col_actions')}</div>
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -728,7 +743,11 @@ export const Transactions = () => {
                                                     >
                                                         <FormattedNumber value={item.amount} isAmount={true} />
                                                     </td>
-                                                    <td className="whitespace-nowrap text-right text-sm font-medium">{transactionActionButtons(item)}</td>
+                                                    <td className="whitespace-nowrap text-right text-sm font-medium">
+                                                        <div className="ml-auto w-[264px]">
+                                                            {transactionActionButtons(item, true)}
+                                                        </div>
+                                                    </td>
                                                 </tr>
                                             ))
                                         )}
@@ -781,10 +800,16 @@ export const Transactions = () => {
                                             <div className="flex items-center justify-between text-[11px] text-gray-500">
                                                 <span>{new Date(item.date).toLocaleDateString()}</span>
                                                 <div className="flex items-center gap-1">
-                                                    <button className="rounded px-2 py-1 text-emerald-700 hover:bg-emerald-50" onClick={() => handleEdit(item)}>
+                                                    <button type="button" className="rounded px-2 py-1 text-emerald-700 hover:bg-emerald-50" onClick={() => handleEdit(item)}>
+                                                        <i className="fas fa-edit mr-1"></i>
                                                         {t('tx_btn_edit')}
                                                     </button>
-                                                    <button className="rounded px-2 py-1 text-rose-700 hover:bg-rose-50" onClick={() => handleDelete(item)}>
+                                                    <button type="button" className="rounded px-2 py-1 text-sky-700 hover:bg-sky-50" onClick={() => handleDuplicate(item)}>
+                                                        <i className="fas fa-copy mr-1"></i>
+                                                        {t('tx_duplicate')}
+                                                    </button>
+                                                    <button type="button" className="rounded px-2 py-1 text-rose-700 hover:bg-rose-50" onClick={() => handleDelete(item)}>
+                                                        <i className="fas fa-trash mr-1"></i>
                                                         {t('tx_btn_delete')}
                                                     </button>
                                                 </div>
@@ -917,8 +942,8 @@ export const Transactions = () => {
             </section>
 
             {currentModal === "add" && (
-                <Modal title={`${transactionResponse?.id ? t('tx_modal_edit') : t('tx_modal_add')}`} disableClickOutside={true}>
-                    <AddTransaction data={transactionResponse} onSuccess={handleOnSuccess} />
+                <Modal title={`${transactionResponse?.id && !isDuplicating ? t('tx_modal_edit') : t('tx_modal_add')}`} disableClickOutside={true}>
+                    <AddTransaction data={transactionResponse} isDuplicate={isDuplicating} onSuccess={handleOnSuccess} />
                 </Modal>
             )}
 

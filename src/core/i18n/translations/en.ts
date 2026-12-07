@@ -81,6 +81,7 @@ export const en: Record<TranslationKey, string> = {
   tx_col_amount: "Amount",
   tx_col_actions: "Actions",
   tx_edit: "Edit",
+  tx_duplicate: "Duplicate",
   tx_delete: "Delete",
   tx_no_desc: "No description",
   tx_empty_list: "No transactions to show in list.",

@@ -14,17 +14,18 @@ import { useI18n } from "../../../../core/i18n/useI18n";
 
 interface Props {
     data: TransactionResponse | null,
+    isDuplicate?: boolean,
     onSuccess: () => void
 }
 
-export const AddTransaction = ({ data, onSuccess }: Props) => {
+export const AddTransaction = ({ data, isDuplicate = false, onSuccess }: Props) => {
     const { setIsOpen } = useModalContext()
     const [errorMsg, setErrorMsg] = useState<string[]>([]);
     const { t } = useI18n();
 
     const { control, handleSubmit, watch, setValue, formState: { errors } } = useForm({
         resolver: zodResolver(UserTransactionSchema),
-        defaultValues: data?.id ? {
+        defaultValues: data ? {
             amount: data.amount,
             date: data.date,
             description: data.description,
@@ -76,7 +77,7 @@ export const AddTransaction = ({ data, onSuccess }: Props) => {
     });
 
     const onSubmit: SubmitHandler<UserTransactionFormValues> = (formData) => {
-        if (data?.id) {
+        if (data?.id && !isDuplicate) {
             updateMutate({
                 id: data.id,
                 amount: formData.amount,

@@ -79,6 +79,7 @@ export const es = {
   tx_col_amount: "Monto",
   tx_col_actions: "Acciones",
   tx_edit: "Editar",
+  tx_duplicate: "Duplicar",
   tx_delete: "Eliminar",
   tx_no_desc: "Sin descripción",
   tx_empty_list: "No hay transacciones para mostrar en lista.",
