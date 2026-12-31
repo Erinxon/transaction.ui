@@ -26,7 +26,7 @@ export interface DashboardSummaryRequest {
 
 export interface ByYearResponse {
     monthId: number;
-    monthName: number;
+    monthName: string;
     transactionType: number;
     transactionTypeName: string;
     amount: number;
