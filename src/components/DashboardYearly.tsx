@@ -12,6 +12,7 @@ export const DashboardYearly = ({ data }: Props) => {
     const isDark = theme === "dark";
     const axisText = isDark ? "#a8c0b5" : "#718078";
     const gridLine = isDark ? "#31443b" : "#e5ece8";
+    const chartData = data.filter((datum) => datum.transactionType !== 0);
     const escapeHtml = (value: string) => value
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -20,7 +21,7 @@ export const DashboardYearly = ({ data }: Props) => {
         .replace(/'/g, "&#039;");
     const renderTooltip = (_event: unknown, options: { title: string; items: unknown[] }) => {
         const monthName = String(options.title ?? "");
-        const rows = data.filter((datum) => datum.monthName === monthName);
+        const rows = chartData.filter((datum) => datum.monthName === monthName);
         if (rows.length === 0) return "";
 
         const colorByType: Record<number, string> = {
@@ -58,7 +59,7 @@ export const DashboardYearly = ({ data }: Props) => {
             opacity: 0.92,
         },
         data: {
-            value: data
+            value: chartData
         },
         xField: 'monthName',
         yField: 'amount',
